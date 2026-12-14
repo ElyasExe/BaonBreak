@@ -27,6 +27,9 @@ class _AddSavingsSheet extends StatefulWidget {
 
 class _AddSavingsSheetState extends State<_AddSavingsSheet> {
   final _formKey = GlobalKey<FormState>();
+
+  /// After a failed save, re-check fields as the user fixes them.
+  bool _showErrors = false;
   final _amount = TextEditingController();
   final _note = TextEditingController();
 
@@ -46,7 +49,10 @@ class _AddSavingsSheetState extends State<_AddSavingsSheet> {
   }
 
   void _save() {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      setState(() => _showErrors = true);
+      return;
+    }
     Navigator.pop(
       context,
       SavingsEntry(
@@ -70,6 +76,9 @@ class _AddSavingsSheetState extends State<_AddSavingsSheet> {
       ),
       child: Form(
         key: _formKey,
+        autovalidateMode: _showErrors
+            ? AutovalidateMode.onUserInteraction
+            : AutovalidateMode.disabled,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -21,6 +21,9 @@ class AddExpenseScreen extends StatefulWidget {
 
 class _AddExpenseScreenState extends State<AddExpenseScreen> {
   final _formKey = GlobalKey<FormState>();
+
+  /// After a failed save, re-check fields as the user fixes them.
+  bool _showErrors = false;
   late final TextEditingController _foodController;
   late final TextEditingController _amountController;
   MealCategory? _category;
@@ -57,7 +60,10 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   }
 
   void _save() {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      setState(() => _showErrors = true);
+      return;
+    }
     final expense = FoodExpense(
       id: widget.initialExpense?.id ?? '',
       foodName: _foodController.text.trim(),
@@ -71,6 +77,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
       _foodController.clear();
       _amountController.clear();
       setState(() {
+        _showErrors = false;
         _category = null;
         _date = DateTime.now();
       });
@@ -99,6 +106,9 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
         ],
         Form(
           key: _formKey,
+          autovalidateMode: _showErrors
+              ? AutovalidateMode.onUserInteraction
+              : AutovalidateMode.disabled,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

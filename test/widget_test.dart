@@ -180,6 +180,12 @@ void main() {
       expect(find.text('Choose a meal category.'), findsOneWidget);
       expect(find.text('Enter an amount greater than zero.'), findsOneWidget);
 
+      // Fixing a field clears its error right away.
+      await tester.enterText(find.byType(TextFormField).first, 'Banana');
+      await tester.pump();
+      expect(find.text('Please enter the food or drink name.'), findsNothing);
+      expect(find.text('Enter an amount greater than zero.'), findsOneWidget);
+
       await addPurchase(tester, 'Banana', '15', 'Morning snacks');
       expect(repo.expenses.single.mealCategory, MealCategory.morningSnacks);
       expect(find.text('Banana'), findsOneWidget);

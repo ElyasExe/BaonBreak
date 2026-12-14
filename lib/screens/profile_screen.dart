@@ -268,6 +268,9 @@ class _BudgetSettingsCard extends StatefulWidget {
 
 class _BudgetSettingsCardState extends State<_BudgetSettingsCard> {
   final _formKey = GlobalKey<FormState>();
+
+  /// After a failed save, re-check fields as the user fixes them.
+  bool _showErrors = false;
   late final _budget = TextEditingController(
     text: widget.profile.dailyBudget.toStringAsFixed(2),
   );
@@ -285,7 +288,10 @@ class _BudgetSettingsCardState extends State<_BudgetSettingsCard> {
   static String? _positive(String? value) => validateAmount(value);
 
   void _save() {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      setState(() => _showErrors = true);
+      return;
+    }
     widget.onSave(
       widget.profile.copyWith(
         dailyBudget: parseAmount(_budget.text)!,
@@ -306,6 +312,9 @@ class _BudgetSettingsCardState extends State<_BudgetSettingsCard> {
         padding: const EdgeInsets.all(18),
         child: Form(
           key: _formKey,
+          autovalidateMode: _showErrors
+              ? AutovalidateMode.onUserInteraction
+              : AutovalidateMode.disabled,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -371,6 +380,9 @@ class _EditProfileDialog extends StatefulWidget {
 
 class _EditProfileDialogState extends State<_EditProfileDialog> {
   final _formKey = GlobalKey<FormState>();
+
+  /// After a failed save, re-check fields as the user fixes them.
+  bool _showErrors = false;
   late final _name = TextEditingController(text: widget.profile.name);
   late final _school = TextEditingController(text: widget.profile.school);
 
@@ -386,6 +398,9 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
     title: const Text('Edit profile'),
     content: Form(
       key: _formKey,
+      autovalidateMode: _showErrors
+          ? AutovalidateMode.onUserInteraction
+          : AutovalidateMode.disabled,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -415,7 +430,10 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
       ),
       FilledButton(
         onPressed: () {
-          if (!_formKey.currentState!.validate()) return;
+          if (!_formKey.currentState!.validate()) {
+            setState(() => _showErrors = true);
+            return;
+          }
           Navigator.pop(
             context,
             widget.profile.copyWith(

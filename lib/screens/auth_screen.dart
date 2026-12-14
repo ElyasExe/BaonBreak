@@ -15,6 +15,9 @@ class AuthScreen extends StatefulWidget {
 
 class _AuthScreenState extends State<AuthScreen> {
   final _formKey = GlobalKey<FormState>();
+
+  /// After a failed save, re-check fields as the user fixes them.
+  bool _showErrors = false;
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
@@ -36,12 +39,16 @@ class _AuthScreenState extends State<AuthScreen> {
   void _toggleMode() => setState(() {
     _signUp = !_signUp;
     _error = null;
+    _showErrors = false;
     _formKey.currentState?.reset();
   });
 
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      setState(() => _showErrors = true);
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -100,6 +107,9 @@ class _AuthScreenState extends State<AuthScreen> {
               constraints: const BoxConstraints(maxWidth: 420),
               child: Form(
                 key: _formKey,
+                autovalidateMode: _showErrors
+                    ? AutovalidateMode.onUserInteraction
+                    : AutovalidateMode.disabled,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
